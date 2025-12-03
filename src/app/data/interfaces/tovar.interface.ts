@@ -6,5 +6,7 @@ export interface ITovar {
     name: string,
     salePrice: number,
     description: string,
-    imgPath: ITovarImg[]
+    img: string,
+    tovarId: string
+    // imgPath: ITovarImg
 }

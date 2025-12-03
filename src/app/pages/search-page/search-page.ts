@@ -1,12 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
 import { TovarProfile } from '../../common-ui/tovar-profile/tovar-profile';
 import { ITovar } from '../../data/interfaces/tovar.interface';
 import { Tovar } from '../../data/services/tovar.service'
 import { Subscription, Observable, BehaviorSubject } from 'rxjs';
 import { CommonModule } from '@angular/common';  
 import { TovarAllUpdateService } from '../../data/services/tovar-all-update.service';
-
+import { ImageService } from '../../data/services/image.service'
 
 @Component({
   selector: 'app-search-page',
@@ -19,11 +18,15 @@ export class SearchPage {
   public subTovarService$: Subscription;
   // для последующего отписания от сервиса по обновлению данных в базе
   public dlyaUpdateTovarService$: Subscription;
+  // для последующего отписания от подписи на сервис скачивания фотографий ростений
+  public subImageSave$: Subscription;
   
   // сервис по работе с товарами
   tovarService: Tovar = inject(Tovar);
   // сервис по роаботе синхронизации товаров базы сайта и МойСклад
   updateTovarService: TovarAllUpdateService = inject(TovarAllUpdateService)
+  // сервис по скачиванию фотографий для товаров, ростений
+  imageTovarService: ImageService = inject(ImageService);
 
   // поле для товаров
   public tovars: ITovar[];
@@ -57,6 +60,10 @@ export class SearchPage {
     this.cleanUpdateSubject = new BehaviorSubject<string[]>(this.resultUpdate);
     // факт того что мы ждём изменений результата синхронизации базы сервера с МойСклад
     this.cleanUpdate$ = this.cleanUpdateSubject.asObservable();
+
+
+    // инит на отписание от сервиса по сохранению картинок
+    this.subImageSave$ = new Subscription();
   }
 
   // выгрузка товаров из сервера
@@ -66,6 +73,7 @@ export class SearchPage {
         // сохранение товаров полученных
         this.tovars = result;
         console.log(this.tovars);
+        // console.log(this.SaveImage("https://localhost:7064/images/абелия хеппи.jpg"));
         // обновление товаров на темплейте
         this.tovarSubject.next(this.tovars);
       });
@@ -81,11 +89,21 @@ export class SearchPage {
       });
   }
 
+  // метод по скачиванию фотографий для товаров, ростений
+  SaveImage(url: string) {
+    this.subImageSave$ = this.imageTovarService.getImage(url)
+      .subscribe(image => {
+        console.log(image);
+      });
+  }
+
   // почистим подписи на сервисы
   ngOnDestroy() {
     // чистим подпись на доступ к сервису о получении товаров из базы
     this.subTovarService$.unsubscribe();
     // чистим подпись на доступ к сервису о получении результата синхронизации товаров МойСклад и БАЗЫ сайта
     this.dlyaUpdateTovarService$.unsubscribe();
+    // чистим подпись на сохранение картинок сервиса
+    this.subImageSave$.unsubscribe();
   }
 }

@@ -29,17 +29,14 @@
     <div class="card__top">
         <!-- Изображение-ссылка товара -->
         <a href="#" class="card__image">
-            @if (tovar.imgPath.length === 0) {
+            @if (tovar.img === undefined) {
                 <p>отсутствует</p>
             } 
-            @if (tovar.imgPath.length !== 0) {
-                <img [src]="tovar.imgPath[0].Path" [alt]="tovar.name" />
+            <!-- {{tovar!.imgPath[0]!.Path}} -->
+            @if (tovar.img !== undefined) {
+                <img [src]="tovar.img" [alt]="tovar.name" />
             }
-            <!-- else {
-                <img src="{{tovar.imgPath[0].Path}}" [alt]="tovar.name" />
-            } -->
-            <!-- @for() -->
-            <!-- <img src="https://localhost:7064/images/102015015.jpg" [alt]="tovar.name" /> -->
+            
         </a>
         <!-- Скидка на товар -->
         <div class="card__label">-20%</div>
